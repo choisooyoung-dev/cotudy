@@ -68,7 +68,10 @@ print(lens)`,
                 '10kg 이상인 박스만 골라 kg × 500 요금 리스트를 컴프리헨션으로 만들어 찍어 주세요.',
                 'Use a comprehension to make a list of kg × 500 fees for boxes of 10kg or more, and print it.',
             ),
-            starter: `kgs = [4, 18, 7, 25]\n${W}`,
+            starter: t(
+                'kgs = [4, 18, 7, 25]\n\n# 1) 컴프리헨션으로 10 이상만 골라 kg × 500 리스트 만들기\n\n# 2) "요금: [...]" 찍기\n',
+                'kgs = [4, 18, 7, 25]\n\n# 1) Comprehension: keep 10+ and make a kg × 500 list\n\n# 2) Print it like the expected output\n',
+            ),
             expected: t('요금: [9000, 12500]', 'Fees: [9000, 12500]'),
             mustInclude: [
                 {
@@ -204,7 +207,10 @@ print(double(21))`,
                 '주문을 금액이 큰 순서로 정렬해서(<code>lambda</code>) 주문 번호를 한 줄에 찍어 주세요.',
                 'Sort the orders by amount, largest first (<code>lambda</code>), and print the order ids on one line.',
             ),
-            starter: `orders = [("A-1", 12000), ("A-2", 8000), ("A-3", 30000)]\n${W}`,
+            starter: t(
+                'orders = [("A-1", 12000), ("A-2", 8000), ("A-3", 30000)]\n\n# 1) sorted 와 key=lambda 로 금액 큰 순 정렬하기\n\n# 2) 주문 번호만 한 줄에 찍기\n',
+                'orders = [("A-1", 12000), ("A-2", 8000), ("A-3", 30000)]\n\n# 1) Sort by amount, biggest first, with sorted and key=lambda\n\n# 2) Print just the order numbers on one line\n',
+            ),
             expected: 'A-3 A-1 A-2',
             mustInclude: [
                 {
@@ -321,7 +327,10 @@ print(a, b)`,
                 '<code>zip</code> 으로 요일과 박스 수를 짝지어 한 줄씩 찍고, 마지막에 합계를 찍어 주세요.',
                 'Pair days and box counts with <code>zip</code>, print one line each, then print the total.',
             ),
-            starter: `days = [${t('"월", "화", "수"', '"Mon", "Tue", "Wed"')}]\nboxes = [120, 95, 140]\n${W}`,
+            starter: t(
+                'days = ["월", "화", "수"]\nboxes = [120, 95, 140]\n\n# 1) zip 으로 요일과 박스 수를 짝지어 한 줄씩 찍기\n\n# 2) 마지막에 합계 찍기\n',
+                'days = ["Mon", "Tue", "Wed"]\nboxes = [120, 95, 140]\n\n# 1) Pair days and boxes with zip and print each pair\n\n# 2) Print the total at the end\n',
+            ),
             expected: t('월 120\n화 95\n수 140\n합계 355', 'Mon 120\nTue 95\nWed 140\nTotal 355'),
             mustInclude: [
                 {
@@ -417,7 +426,10 @@ print(a, b)`,
                 '<code>order(item, qty=1, **opts)</code> 를 만들어 주세요. "상품 xN" 뒤에 opts 의 항목마다 " [키=값]" 을 붙여 돌려줘요.',
                 'Make <code>order(item, qty=1, **opts)</code>. It returns "item xN" followed by " [key=value]" for each entry in opts.',
             ),
-            starter: `${W}\nprint(order("${t('토너', 'toner')}"))\nprint(order("${t('립밤', 'balm')}", 2, gift="yes"))\n`,
+            starter: t(
+                '# 1) def order(item, qty=1, **opts): 로 시작하기\n\n# 2) "상품 xN" 글자를 만들고, opts 의 항목마다 " [키=값]" 붙이기\n\n# 3) 다 붙인 글자를 return\n\nprint(order("토너"))\nprint(order("립밤", 2, gift="yes"))\n',
+                '# 1) Start with def order(item, qty=1, **opts):\n\n# 2) Build "item xN", add " [key=value]" per opts item\n\n# 3) Return the finished text\n\nprint(order("toner"))\nprint(order("balm", 2, gift="yes"))\n',
+            ),
             expected: t('토너 x1\n립밤 x2 [gift=yes]', 'toner x1\nbalm x2 [gift=yes]'),
             mustInclude: [
                 {
@@ -783,7 +795,10 @@ print(total)`,
                 '<code>labels(prefix, n)</code> 제너레이터를 만들어 "접두어-번호" 를 1부터 n 까지 하나씩 내주게 하고, <code>labels("C", 3)</code> 을 for 로 돌며 찍어 주세요.',
                 'Make a <code>labels(prefix, n)</code> generator that yields "prefix-number" from 1 to n, then loop over <code>labels("C", 3)</code> and print each.',
             ),
-            starter: W,
+            starter: t(
+                '# 1) labels(prefix, n) 만들기\n\n# 2) 1부터 n 까지 "접두어-번호" 를 yield\n\n# 3) labels("C", 3) 을 for 로 돌며 찍기\n',
+                '# 1) Make labels(prefix, n)\n\n# 2) Yield "prefix-number" from 1 to n\n\n# 3) Loop over labels("C", 3) with for and print each\n',
+            ),
             expected: 'C-1\nC-2\nC-3',
             mustInclude: [
                 {
@@ -1164,7 +1179,10 @@ except OverloadError as e:
                 '<code>LateError</code> 를 만들고, <code>arrive(minutes)</code> 는 30분 넘게 늦으면 "N분 늦음" 으로 일으키고 아니면 "정시 도착" 을 찍게 하세요. 10분, 45분 순서로 부르고, 잡으면 "지연: 메시지", 마지막엔 꼭 "기록 완료" 를 찍어 주세요.',
                 'Make <code>LateError</code>; <code>arrive(minutes)</code> raises "N min late" if over 30 minutes late, else prints "On time". Call it with 10 then 45, print "Delay: message" when caught, and always print "Logged" at the end.',
             ),
-            starter: W,
+            starter: t(
+                '# 1) LateError 클래스 만들기 (Exception 물려받기)\n\n# 2) arrive(minutes): 30 넘으면 raise, 아니면 "정시 도착"\n\n# 3) try 에서 arrive(10), arrive(45) 부르기\n\n# 4) except 에서 "지연: 메시지", finally 에서 "기록 완료"\n',
+                '# 1) Make LateError (inherit Exception)\n\n# 2) arrive(minutes): raise if over 30, else print on time\n\n# 3) In try, call arrive(10) then arrive(45)\n\n# 4) except: the delay line, finally: the record line\n',
+            ),
             expected: t('정시 도착\n지연: 45분 늦음\n기록 완료', 'On time\nDelay: 45 min late\nLogged'),
             mustInclude: [
                 {

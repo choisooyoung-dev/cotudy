@@ -94,7 +94,12 @@ System.out.println(count);`),
                 '립밤 한 개 4500원, 3개 주문에 배송비 3000원이에요. 변수 <code>price</code>, <code>qty</code>, <code>shipping</code> 을 만들고 결제 금액을 찍어 주세요.',
                 'One lip balm is 4500 won, 3 were ordered, and shipping is 3000 won. Make variables <code>price</code>, <code>qty</code>, <code>shipping</code> and print the total.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int price = 4500;\nint qty = 3;\nint shipping = 3000;\n\n// 1) 결제 금액 계산하기: 가격 × 수량 + 배송비\n\n// 2) "결제 금액: …원" 모양으로 찍기\n',
+                    'int price = 4500;\nint qty = 3;\nint shipping = 3000;\n\n// 1) Work out the payment: price × qty + shipping\n\n// 2) Print it like the expected output\n',
+                ),
+            ),
             expected: t('결제 금액: 16500원', 'Total: 16500 won'),
             mustInclude: [
                 {
@@ -222,7 +227,12 @@ System.out.println(!heavy);`),
                 '주문 금액 <code>total</code> 이 28000원이고 쿠폰 <code>hasCoupon</code> 이 있어요(true). 2만 원 이상이면서 쿠폰이 있으면 할인이에요. 할인 여부를 찍어 주세요.',
                 'The order <code>total</code> is 28000 won and <code>hasCoupon</code> is true. A discount applies if the total is 20000 or more AND there is a coupon. Print whether it applies.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int total = 28000;\nboolean hasCoupon = true;\n\n// 1) 조건 두 개: 2만 원 이상인가? 쿠폰이 있는가?\n\n// 2) 둘 다 맞는지(그리고) 를 "할인 가능: …" 으로 찍기\n',
+                    'int total = 28000;\nboolean hasCoupon = true;\n\n// 1) Two conditions: 20,000 or more? Has a coupon?\n\n// 2) Print whether both are true (and)\n',
+                ),
+            ),
             expected: t('할인 가능: true', 'Discount: true'),
             mustInclude: [
                 {
@@ -330,7 +340,12 @@ System.out.println(!heavy);`),
                 '랙 번호 <code>rack</code> 이 12예요. 10 이하는 "A구역", 10 초과 20 이하는 "B구역", 그 외(20 초과)는 "C구역"을 찍어 주세요.',
                 'The <code>rack</code> number is 12. Print "Zone A" for 10 or less, "Zone B" for more than 10 up to 20, otherwise (more than 20) "Zone C".',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int rack = 12;\n\n// 1) rack 이 10 이하면 "A구역"\n\n// 2) 아니고 20 이하면 "B구역"\n\n// 3) 그 외는 "C구역"\n',
+                    'int rack = 12;\n\n// 1) If rack is 10 or less, print the A zone\n\n// 2) Otherwise, if 20 or less, the B zone\n\n// 3) Anything else, the C zone\n',
+                ),
+            ),
             expected: t('B구역', 'Zone B'),
             mustInclude: [
                 { re: 'else\\s+if', msg: t('<code>else if</code> 를 써 주세요.', 'Use <code>else if</code>.') },
@@ -433,7 +448,12 @@ System.out.println("a".equalsIgnoreCase("A"));`),
                 '택배사 <code>courier</code> 가 "번개택배"이고 무게 <code>weight</code> 가 12예요. 번개택배이면서 10kg 넘으면 "추가 요금", 아니면 "기본 요금"을 찍어 주세요.',
                 'The <code>courier</code> is "Lightning" and <code>weight</code> is 12. Print "Extra fee" if it\'s Lightning and over 10kg, otherwise "Base fee".',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'String courier = "번개택배";\nint weight = 12;\n\n// 1) 택배사가 "번개택배" 인지 확인 (글자 비교)\n\n// 2) 그리고 무게가 10 넘는지 확인\n\n// 3) 둘 다 맞으면 "추가 요금", 아니면 "기본 요금" 찍기\n',
+                    'String courier = "Lightning";\nint weight = 12;\n\n// 1) Check the courier name (compare text)\n\n// 2) And check the weight is over 10\n\n// 3) Both true: extra fee, otherwise: basic fee\n',
+                ),
+            ),
             expected: t('추가 요금', 'Extra fee'),
             mustInclude: [
                 {
@@ -553,7 +573,12 @@ switch (zone) { // looks for the case equal to zone
                 '등급 <code>grade</code> 가 \'B\' 예요(char). A 는 "특급 배송", B 는 "일반 배송", 그 외는 "확인 필요"를 switch 로 찍어 주세요.',
                 'The <code>grade</code> is \'B\' (char). Use switch: A → "Express", B → "Standard", anything else → "Check needed".',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    "char grade = 'B';\n\n// 1) switch 로 grade 나누기\n\n// 2) case 'A', case 'B' 마다 찍고 break\n\n// 3) 그 외(default) 는 \"확인 필요\"\n",
+                    "char grade = 'B';\n\n// 1) Split on grade with switch\n\n// 2) Print for case 'A' and case 'B', then break\n\n// 3) Anything else (default): needs checking\n",
+                ),
+            ),
             expected: t('일반 배송', 'Standard'),
             mustInclude: [
                 { re: 'switch\\s*\\(', msg: t('<code>switch</code> 를 써 주세요.', 'Use <code>switch</code>.') },
@@ -638,7 +663,12 @@ switch (zone) { // looks for the case equal to zone
                 '1번 박스엔 테이프 1m, 2번엔 2m … 5번엔 5m 를 써요. for 로 다 더해서 찍어 주세요.',
                 'Box 1 uses 1m of tape, box 2 uses 2m … box 5 uses 5m. Add them up with a for loop and print it.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int sum = 0;\n\n// 1) 1부터 5까지 도는 반복문 만들기\n\n// 2) 돌 때마다 번호를 합계에 더하기\n\n// 3) 다 돈 뒤 "총 테이프: …m" 찍기\n',
+                    'int sum = 0;\n\n// 1) Make a loop that goes from 1 to 5\n\n// 2) Add the number to the total each time\n\n// 3) After the loop, print the total\n',
+                ),
+            ),
             expected: t('총 테이프: 15m', 'Total tape: 15m'),
             mustInclude: [
                 { re: 'for\\s*\\(', msg: t('<code>for</code> 반복문을 써 주세요.', 'Use a <code>for</code> loop.') },
@@ -729,7 +759,12 @@ switch (zone) { // looks for the case equal to zone
                 '박스 1번부터 10번 중 <b>짝수 번호만</b> 한 줄씩 찍어 주세요. 홀수는 <code>continue</code> 로 건너뛰어요.',
                 'Print only the <b>even</b> box numbers from 1 to 10, one per line. Skip odd ones with <code>continue</code>.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    '// 1) 1부터 10까지 도는 반복문 만들기\n\n// 2) 홀수면 continue 로 건너뛰기\n\n// 3) 남은 짝수만 한 줄씩 찍기\n',
+                    '// 1) Make a loop that goes from 1 to 10\n\n// 2) If the number is odd, skip it with continue\n\n// 3) Print the even numbers left, one per line\n',
+                ),
+            ),
             expected: '2\n4\n6\n8\n10',
             mustInclude: [
                 {
@@ -816,7 +851,12 @@ switch (zone) { // looks for the case equal to zone
                 '3층 팔레트에 층마다 4개씩 있어요. 층별로 "1층: ■■■■" 처럼 찍어 주세요.',
                 'A 3-layer pallet with 4 boxes per layer. Print each layer like "Layer 1: ■■■■".',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    '// 1) 바깥 반복문: 층 1부터 3까지\n\n// 2) 안쪽 반복문: ■ 를 4번 붙이기\n\n// 3) 층마다 "1층: ■■■■" 처럼 한 줄 찍기\n',
+                    '// 1) Outer loop: floors 1 to 3\n\n// 2) Inner loop: add ■ 4 times\n\n// 3) Print one line per floor like the expected output\n',
+                ),
+            ),
             expected: t('1층: ■■■■\n2층: ■■■■\n3층: ■■■■', 'Layer 1: ■■■■\nLayer 2: ■■■■\nLayer 3: ■■■■'),
             mustInclude: [
                 { re: 'for[\\s\\S]*for', msg: t('반복문 안에 반복문을 넣어 주세요.', 'Put a loop inside a loop.') },
@@ -927,7 +967,12 @@ System.out.println(couriers.length);`),
                 '택배사별 출고 박스가 <code>{12, 7, 9}</code> 예요. 배열 <code>boxes</code> 에 담고 반복문으로 다 더해서 찍어 주세요.',
                 'Boxes per courier are <code>{12, 7, 9}</code>. Put them in an array <code>boxes</code> and add them up with a loop.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int[] boxes = {12, 7, 9};\nint total = 0;\n\n// 1) 반복문으로 boxes 를 하나씩 꺼내서 total 에 더하기\n\n// 2) "총 출고 박스: …개" 찍기\n',
+                    'int[] boxes = {12, 7, 9};\nint total = 0;\n\n// 1) Loop over boxes and add each one to total\n\n// 2) Print the total like the expected output\n',
+                ),
+            ),
             expected: t('총 출고 박스: 28개', 'Total boxes shipped: 28'),
             mustInclude: [
                 {
@@ -1023,7 +1068,12 @@ System.out.println(couriers.length);`),
                 '박스 무게가 <code>{8, 12, 15, 3, 11}</code> 이에요. 10kg 넘는 박스가 몇 개인지 세서 찍어 주세요.',
                 'Box weights are <code>{8, 12, 15, 3, 11}</code>. Count the boxes over 10kg and print it.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int[] weights = {8, 12, 15, 3, 11};\nint count = 0;\n\n// 1) 반복문으로 weights 를 하나씩 보기\n\n// 2) 10 넘으면 count 를 1 늘리기\n\n// 3) "10kg 넘는 박스: …개" 찍기\n',
+                    'int[] weights = {8, 12, 15, 3, 11};\nint count = 0;\n\n// 1) Loop over weights one by one\n\n// 2) If it is over 10, add 1 to count\n\n// 3) Print the count like the expected output\n',
+                ),
+            ),
             expected: t('10kg 넘는 박스: 3개', 'Boxes over 10kg: 3'),
             mustInclude: [
                 { re: 'for\\s*\\(', msg: t('반복문을 써 주세요.', 'Use a loop.') },
@@ -1168,7 +1218,14 @@ System.out.println(list.contains("C"));`,
                 '<code>ArrayList&lt;String&gt; orders</code> 에 "토너", "립밤", "선크림" 을 넣고, 첫 번째("토너")는 출고됐으니 빼 주세요. 남은 목록과 개수를 찍어 주세요.',
                 'Add "Toner", "Lip balm", "Sunscreen" to <code>ArrayList&lt;String&gt; orders</code>. The first one ("Toner") has shipped, so remove it. Print what\'s left and the count.',
             ),
-            starter: UTIL + main(W),
+            starter:
+                UTIL +
+                main(
+                    t(
+                        'ArrayList<String> orders = new ArrayList<>();\n\n// 1) "토너", "립밤", "선크림" 을 차례로 넣기\n\n// 2) 맨 앞(0번) 하나 빼기\n\n// 3) 남은 목록과 개수 찍기\n',
+                        'ArrayList<String> orders = new ArrayList<>();\n\n// 1) Add the three items in order\n\n// 2) Remove the first one (index 0)\n\n// 3) Print the list that is left and its size\n',
+                    ),
+                ),
             expected: t('[립밤, 선크림]\n남은 주문: 2', '[Lip balm, Sunscreen]\nOrders left: 2'),
             mustInclude: [
                 { re: 'ArrayList', msg: t('<code>ArrayList</code> 를 써 주세요.', 'Use an <code>ArrayList</code>.') },
@@ -1280,7 +1337,12 @@ System.out.println(clean.substring(3));`),
                 '기사님이 송장을 <code>"  kr-778  "</code> 처럼 받아 왔어요. 앞뒤 공백을 지우고 대문자로 바꿔서 찍어 주세요.',
                 'The driver got a label like <code>"  kr-778  "</code>. Remove the spaces at both ends, make it uppercase, and print it.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'String raw = "  kr-778  ";\n\n// 1) raw 의 앞뒤 공백 지우기\n\n// 2) 대문자로 바꾸기\n\n// 3) "송장: …" 으로 찍기\n',
+                    'String raw = "  kr-778  ";\n\n// 1) Remove the spaces at both ends of raw\n\n// 2) Change it to upper case\n\n// 3) Print it like the expected output\n',
+                ),
+            ),
             expected: t('송장: KR-778', 'Label: KR-778'),
             mustInclude: [
                 {
@@ -1397,7 +1459,12 @@ System.out.println(addr.replace("Seoul", "Seoul City"));`),
                 '경로 <code>"부산-대구-광주"</code> 를 "-" 로 나눠서 도시를 한 줄씩 찍어 주세요.',
                 'Split the route <code>"Busan-Daegu-Gwangju"</code> at "-" and print each city on its own line.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'String route = "부산-대구-광주";\n\n// 1) route 를 "-" 로 나누기\n\n// 2) 나온 도시를 반복문으로 한 줄씩 찍기\n',
+                    'String route = "Busan-Daegu-Gwangju";\n\n// 1) Split route by "-"\n\n// 2) Print each city on its own line with a loop\n',
+                ),
+            ),
             expected: t('부산\n대구\n광주', 'Busan\nDaegu\nGwangju'),
             mustInclude: [
                 {
@@ -1519,7 +1586,12 @@ System.out.println(sb.toString());`),
                 '상품 <code>"토너"</code>, 수량 3, 금액 45000 을 <code>String.format</code> 으로 한 줄에 찍어 주세요. 금액엔 쉼표를 넣어요.',
                 'Print product <code>"Toner"</code>, quantity 3, and amount 45000 on one line with <code>String.format</code>. Put commas in the amount.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'String name = "토너";\nint qty = 3;\nint amount = 45000;\n\n// 1) 상품·수량·금액으로 한 줄 만들기 (개념의 서식)\n\n// 2) 금액엔 쉼표를 넣어서 찍기\n',
+                    'String name = "Toner";\nint qty = 3;\nint amount = 45000;\n\n// 1) Build one line: name, quantity, amount\n\n// 2) Put commas in the amount and print it\n',
+                ),
+            ),
             expected: t('토너 x3 = 45,000원', 'Toner x3 = 45,000 won'),
             mustInclude: [
                 {
@@ -1976,7 +2048,14 @@ System.out.println(stock.getOrDefault("cushion", 0));`,
                 '재고표 <code>stock</code> 에 토너 12, 립밤 30 을 넣어 주세요. 립밤이 5개 팔렸으니 25 로 바꾸고, 선크림이 있는지(<code>containsKey</code>)도 찍어 주세요.',
                 'Put toner 12 and lip balm 30 into a stock map <code>stock</code>. 5 lip balms sold, so change it to 25. Also print whether sunscreen is there (<code>containsKey</code>).',
             ),
-            starter: UTIL + main(W),
+            starter:
+                UTIL +
+                main(
+                    t(
+                        'HashMap<String, Integer> stock = new HashMap<>();\n\n// 1) 토너 12, 립밤 30 넣기\n\n// 2) 립밤을 25 로 바꾸고 찍기\n\n// 3) 선크림이 있는지 찍기\n',
+                        'HashMap<String, Integer> stock = new HashMap<>();\n\n// 1) Put in the two items and their counts\n\n// 2) Change the second one to 25 and print it\n\n// 3) Print whether sunscreen is there\n',
+                    ),
+                ),
             expected: t('립밤: 25\n선크림 있음: false', 'lipbalm: 25\nhas sunscreen: false'),
             mustInclude: [
                 { re: 'HashMap', msg: t('<code>HashMap</code> 을 써 주세요.', 'Use a <code>HashMap</code>.') },
@@ -2078,7 +2157,14 @@ System.out.println(stock.getOrDefault("cushion", 0));`,
                 '박스 목록 <code>{"번개", "하늘", "번개", "바다", "번개", "하늘"}</code> 을 택배사별로 세서, <code>TreeMap</code> 으로 이름 순서대로 "이름: 개수" 를 찍어 주세요.',
                 'Count the box list <code>{"Bolt", "Sky", "Bolt", "Ocean", "Bolt", "Sky"}</code> by courier and print "name: count" in name order using a <code>TreeMap</code>.',
             ),
-            starter: UTIL + main(W),
+            starter:
+                UTIL +
+                main(
+                    t(
+                        'String[] boxes = {"번개", "하늘", "번개", "바다", "번개", "하늘"};\nTreeMap<String, Integer> count = new TreeMap<>();\n\n// 1) boxes 를 하나씩 보면서 그 이름의 개수 +1\n\n// 2) 처음 나온 이름은 0 에서 시작\n\n// 3) 이름 순서대로 "이름: 개수" 찍기\n',
+                        'String[] boxes = {"Bolt", "Sky", "Bolt", "Ocean", "Bolt", "Sky"};\nTreeMap<String, Integer> count = new TreeMap<>();\n\n// 1) Loop over boxes: add 1 to that name\n\n// 2) A new name starts at 0\n\n// 3) Print "name: count" in name order\n',
+                    ),
+                ),
             expected: t('바다: 1\n번개: 3\n하늘: 2', 'Bolt: 3\nOcean: 1\nSky: 2'),
             mustInclude: [
                 {
@@ -2460,7 +2546,12 @@ try {
                 '수량 칸에 들어온 값들 <code>{"3", "x", "5"}</code> 을 숫자로 바꿔서 더해 주세요. 바꿀 수 없는 값은 "건너뜀: x" 를 찍고 넘어가요. 마지막에 합계를 찍어 주세요.',
                 'Turn the quantity entries <code>{"3", "x", "5"}</code> into numbers and add them. For one that can\'t be converted, print "Skipped: x" and move on. Print the total at the end.',
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'String[] inputs = {"3", "x", "5"};\nint sum = 0;\n\n// 1) 하나씩 숫자로 바꿔 합계에 더하기 (try)\n\n// 2) 못 바꾸면(에러를 잡으면) "건너뜀: 값" 찍기\n\n// 3) 마지막에 "합계: …" 찍기\n',
+                    'String[] inputs = {"3", "x", "5"};\nint sum = 0;\n\n// 1) Turn each into a number, add to the sum (try)\n\n// 2) If that fails (error caught), print the skip line\n\n// 3) Print the total at the end\n',
+                ),
+            ),
             expected: t('건너뜀: x\n합계: 8', 'Skipped: x\nTotal: 8'),
             mustInclude: [
                 { re: 'try\\s*\\{', msg: t('<code>try</code> 를 써 주세요.', 'Use <code>try</code>.') },
@@ -2559,7 +2650,12 @@ try {
                 '오늘 주문 금액 <code>{12000, 35000, 8000, 50000}</code> 으로 보고서를 찍어 주세요: 총 금액(쉼표), 무료 배송(3만 원 이상) 건수, 가장 큰 주문.',
                 "Print a report for today's orders <code>{12000, 35000, 8000, 50000}</code>: the total (with commas), the number of free-shipping orders (30,000 or more), and the biggest order.",
             ),
-            starter: main(W),
+            starter: main(
+                t(
+                    'int[] orders = {12000, 35000, 8000, 50000};\nint total = 0;\nint free = 0;\nint max = orders[0];\n\n// 1) 반복문: orders 를 하나씩 보면서 합계에 더하기\n\n// 2) 반복문 안: 3만 원 이상이면 무료 배송 +1\n\n// 3) 반복문 안: 지금 최대보다 크면 최대 바꾸기\n\n// 4) 보고서 세 줄 찍기 (쉼표는 개념의 서식)\n',
+                    'int[] orders = {12000, 35000, 8000, 50000};\nint total = 0;\nint free = 0;\nint max = orders[0];\n\n// 1) Loop over orders, add each to the total\n\n// 2) In the loop: +1 free if 30,000 or more\n\n// 3) In the loop: if bigger than max, replace it\n\n// 4) Print the 3 report lines (commas: concepts)\n',
+                ),
+            ),
             expected: t(
                 '총 금액: 105,000원\n무료 배송: 2건\n최대 주문: 50,000원',
                 'Total: 105,000 won\nFree shipping: 2\nBiggest order: 50,000 won',

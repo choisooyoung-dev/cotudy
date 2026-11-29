@@ -979,9 +979,9 @@ System.out.println(Zone.{{1}}().length + "${t('개 구역', ' zones')}");`,
                 '<code>enum Step { PICK, PACK, SHIP }</code> 를 만들고, <code>values()</code> 로 돌면서 "번호. 이름" 을 찍어 주세요 (번호는 ordinal + 1).',
                 'Make <code>enum Step { PICK, PACK, SHIP }</code> and loop with <code>values()</code>, printing "number. name" (number = ordinal + 1).',
             ),
-            starter: prog(
-                `// ${t('여기에 코드를 쓰세요', 'Write your code here')}`,
-                `// ${t('enum Step 을 여기에 만드세요', 'Make enum Step here')}`,
+            starter: t(
+                '// enum Step 을 여기에 만드세요\n\npublic class Main {\n    public static void main(String[] args) {\n        // 1) Step.values() 로 하나씩 돌기\n\n        // 2) "번호. 이름" 찍기 (번호는 ordinal() + 1)\n\n    }\n}',
+                '// Make enum Step here\n\npublic class Main {\n    public static void main(String[] args) {\n        // 1) Go through Step.values() one by one\n\n        // 2) Print "number. name" (number is ordinal() + 1)\n\n    }\n}',
             ),
             expected: '1. PICK\n2. PACK\n3. SHIP',
             mustInclude: [
@@ -1373,10 +1373,9 @@ System.out.println(kgs + " " + seen.size());`,
                 '택배사 이름 목록에서 중복을 빼고 정렬해서(<code>TreeSet</code>) 몇 곳인지와 함께 찍어 주세요.',
                 'Remove duplicates from the courier list and sort it (<code>TreeSet</code>), then print it with the count.',
             ),
-            starter: prog(
-                `List<String> names = Arrays.asList(${t('"번개", "한빛", "번개", "새벽", "한빛"', '"Lightning", "Hanbit", "Lightning", "Dawn", "Hanbit"')});
-// ${t('여기에 코드를 쓰세요', 'Write your code here')}`,
-                UTIL,
+            starter: t(
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = Arrays.asList("번개", "한빛", "번개", "새벽", "한빛");\n\n        // 1) names 로 TreeSet 만들기 (중복이 빠지고 정렬돼요)\n\n        // 2) 몇 곳인지와 목록을 찍기\n\n    }\n}',
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = Arrays.asList("Lightning", "Hanbit", "Lightning", "Dawn", "Hanbit");\n\n        // 1) Make a TreeSet from names (no duplicates, sorted)\n\n        // 2) Print how many and the set\n\n    }\n}',
             ),
             expected: t('택배사 3곳: [번개, 새벽, 한빛]', 'Couriers 3: [Dawn, Hanbit, Lightning]'),
             mustInclude: [
@@ -1541,10 +1540,9 @@ orders.{{1}}(o -> System.out.println(o));`,
                 '<code>removeIf</code> 로 5kg 미만을 빼고, 람다로 큰 순 정렬한 뒤 리스트를 찍어 주세요.',
                 'Remove items under 5kg with <code>removeIf</code>, sort largest first with a lambda, then print the list.',
             ),
-            starter: prog(
-                `List<Integer> kgs = new ArrayList<>(Arrays.asList(8, 15, 3, 22));
-// ${t('여기에 코드를 쓰세요', 'Write your code here')}`,
-                UTIL,
+            starter: t(
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> kgs = new ArrayList<>(Arrays.asList(8, 15, 3, 22));\n\n        // 1) removeIf 와 람다로 5 미만 빼기\n\n        // 2) sort 와 람다로 큰 순 정렬하기\n\n        // 3) 리스트 찍기\n\n    }\n}',
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> kgs = new ArrayList<>(Arrays.asList(8, 15, 3, 22));\n\n        // 1) Remove the ones under 5 with removeIf and a lambda\n\n        // 2) Sort biggest first with sort and a lambda\n\n        // 3) Print the list\n\n    }\n}',
             ),
             expected: '[22, 15, 8]',
             mustInclude: [
@@ -1694,10 +1692,9 @@ System.out.println(fees);`,
                 '스트림으로 1만 원 이상 주문의 건수와 합계를 구해서 찍어 주세요.',
                 'Use streams to get the count and total of orders of 10000 or more, and print them.',
             ),
-            starter: prog(
-                `List<Integer> amounts = Arrays.asList(12000, 8000, 30000, 4000);
-// ${t('여기에 코드를 쓰세요', 'Write your code here')}`,
-                UTIL,
+            starter: t(
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> amounts = Arrays.asList(12000, 8000, 30000, 4000);\n\n        // 1) 스트림으로 1만 원 이상만 골라 건수 세기\n\n        // 2) 같은 방법으로 골라서 합계 구하기\n\n        // 3) 건수와 합계를 한 줄로 찍기\n\n    }\n}',
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> amounts = Arrays.asList(12000, 8000, 30000, 4000);\n\n        // 1) With a stream, keep 10,000 or more and count them\n\n        // 2) Keep the same ones and add them up\n\n        // 3) Print the count and the sum on one line\n\n    }\n}',
             ),
             expected: t('1만 원 이상: 2건, 42000원', '10000+: 2 orders, 42000'),
             mustInclude: [
@@ -1912,15 +1909,10 @@ public class Main {
                 '<code>LateException</code> 을 만들고, <code>arrive(int min)</code> 은 30 분 넘게 늦으면 "N분 늦음" 으로 던지고 아니면 "정시 도착" 을 찍게 하세요. main 에서 10분, 45분 순서로 부르고, 잡으면 "지연: 메시지", 마지막엔 꼭 "기록 완료" 를 찍어 주세요.',
                 'Make <code>LateException</code>; <code>arrive(int min)</code> throws "N min late" if it\'s over 30 minutes late, else prints "On time". In main call it with 10 then 45, print "Delay: message" when caught, and always print "Logged" at the end.',
             ),
-            starter: `// ${t('LateException 을 여기에 만드세요', 'Make LateException here')}
-
-public class Main {
-    // ${t('arrive 메서드를 여기에 만드세요', 'Make the arrive method here')}
-
-    public static void main(String[] args) {
-        // ${t('여기에 코드를 쓰세요', 'Write your code here')}
-    }
-}`,
+            starter: t(
+                '// LateException 을 여기에 만드세요\n\npublic class Main {\n    // arrive 메서드를 여기에 만드세요\n\n    public static void main(String[] args) {\n        // 1) try 안에서 arrive(10), arrive(45) 차례로 부르기\n\n        // 2) catch 로 잡으면 "지연: 메시지" 찍기\n\n        // 3) finally 에서 "기록 완료" 찍기\n\n    }\n}',
+                '// Make LateException here\n\npublic class Main {\n    // Make the arrive method here\n\n    public static void main(String[] args) {\n        // 1) Inside try, call arrive(10) then arrive(45)\n\n        // 2) If caught, print the delay line with the message\n\n        // 3) In finally, print the record line\n\n    }\n}',
+            ),
             expected: t('정시 도착\n지연: 45분 늦음\n기록 완료', 'On time\nDelay: 45 min late\nLogged'),
             mustInclude: [
                 {
