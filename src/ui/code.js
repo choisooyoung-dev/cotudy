@@ -354,13 +354,20 @@ export function codeEditor(initial, { title = 'Main.java', onRun, badge, badgeCo
                 .map((re) => ta.value.search(re))
                 .find((i) => i >= 0);
             if (marker !== undefined) {
-                let end = ta.value.indexOf('\n', marker);
-                if (end < 0) end = ta.value.length;
                 const indent = ta.value.slice(ta.value.lastIndexOf('\n', marker) + 1, marker);
-                if (ta.value[end + 1] === '\n') {
-                    ta.setRangeText(indent, end + 1, end + 1, 'end');
-                    render();
-                } else ta.setSelectionRange(end + 1, end + 1);
+                const end = ta.value.indexOf('\n', marker);
+                if (end < 0) {
+                    // the comment is the last line: start a new line under it
+                    ta.setRangeText('\n' + indent, ta.value.length, ta.value.length, 'end');
+                } else {
+                    const at = end + 1;
+                    const next = ta.value[at];
+                    // blank line or end of text: fill in the indent; a code line (like "}"): open an empty line above it
+                    const add = next === '\n' || next === undefined ? indent : indent + '\n';
+                    ta.setRangeText(add, at, at, 'start');
+                    ta.setSelectionRange(at + indent.length, at + indent.length);
+                }
+                render();
             }
         },
         markLine(n) {
