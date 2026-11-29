@@ -343,20 +343,19 @@ export function codeEditor(initial, { title = 'Main.java', onRun, badge, badgeCo
         },
         focus() {
             ta.focus();
-            // put the cursor on the line after the "write your code here" comment
-            const marker =
-                [
-                    '// 여기에 코드를 쓰세요',
-                    '# 여기에 코드를 쓰세요',
-                    '// Write your code here',
-                    '# Write your code here',
-                ]
-                    .map((m) => ta.value.indexOf(m))
-                    .find((i) => i >= 0) ??
-                // or after the first step comment ("// 1) …")
-                ta.value.search(/(\/\/|#) 1\) /);
-            if (marker >= 0) {
-                const end = ta.value.indexOf('\n', marker);
+            // put the cursor on the line after the "write your code here" comment,
+            // else after the first step comment ("// 1) …"),
+            // else after the first "… here" comment of a skeleton ("// 여기에 메서드를 만드세요")
+            const marker = [
+                /(\/\/|#) (여기에 코드를 쓰세요|Write your code here)/,
+                /(\/\/|#) 1\) /,
+                /(\/\/|#) [^\n]*(여기|here\b)/,
+            ]
+                .map((re) => ta.value.search(re))
+                .find((i) => i >= 0);
+            if (marker !== undefined) {
+                let end = ta.value.indexOf('\n', marker);
+                if (end < 0) end = ta.value.length;
                 const indent = ta.value.slice(ta.value.lastIndexOf('\n', marker) + 1, marker);
                 if (ta.value[end + 1] === '\n') {
                     ta.setRangeText(indent, end + 1, end + 1, 'end');

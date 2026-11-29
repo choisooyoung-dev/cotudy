@@ -451,7 +451,7 @@ System.out.println("a".equalsIgnoreCase("A"));`),
             starter: main(
                 t(
                     'String courier = "번개택배";\nint weight = 12;\n\n// 1) 택배사가 "번개택배" 인지 확인 (글자 비교)\n\n// 2) 그리고 무게가 10 넘는지 확인\n\n// 3) 둘 다 맞으면 "추가 요금", 아니면 "기본 요금" 찍기\n',
-                    'String courier = "Lightning";\nint weight = 12;\n\n// 1) Check the courier name (compare text)\n\n// 2) And check the weight is over 10\n\n// 3) Both true: extra fee, otherwise: basic fee\n',
+                    'String courier = "Lightning";\nint weight = 12;\n\n// 1) Check the courier name (compare text)\n\n// 2) And check the weight is over 10\n\n// 3) Both true: extra fee, otherwise: base fee\n',
                 ),
             ),
             expected: t('추가 요금', 'Extra fee'),
