@@ -352,7 +352,9 @@ export function codeEditor(initial, { title = 'Main.java', onRun, badge, badgeCo
                     '# Write your code here',
                 ]
                     .map((m) => ta.value.indexOf(m))
-                    .find((i) => i >= 0) ?? -1;
+                    .find((i) => i >= 0) ??
+                // or after the first step comment ("// 1) …")
+                ta.value.search(/(\/\/|#) 1\) /);
             if (marker >= 0) {
                 const end = ta.value.indexOf('\n', marker);
                 const indent = ta.value.slice(ta.value.lastIndexOf('\n', marker) + 1, marker);

@@ -122,7 +122,10 @@ console.log("${t('운행: ', 'Trips: ')}" + trips + "${t('회', '')}");`,
                 '함수 밖에 <code>let battery = 100;</code> 을 두고, <code>use(kg)</code> 함수가 battery 에서 <code>kg / 10</code> 을 빼게 하세요. <code>use(200)</code>, <code>use(300)</code> 을 부른 뒤 배터리를 찍어 주세요.',
                 'Put <code>let battery = 100;</code> outside, and make <code>use(kg)</code> subtract <code>kg / 10</code> from battery. Call <code>use(200)</code> and <code>use(300)</code>, then print the battery.',
             ),
-            starter: t('// 여기에 코드를 쓰세요\n', '// Write your code here\n'),
+            starter: t(
+                'let battery = 100;\n\n// 1) use(kg) 함수 만들기: battery 에서 kg / 10 빼기\n\n// 2) use(200), use(300) 부르기\n\n// 3) "배터리: …" 찍기\n',
+                'let battery = 100;\n\n// 1) Make use(kg): take kg / 10 off battery\n\n// 2) Call use(200) and use(300)\n\n// 3) Print the battery like the expected output\n',
+            ),
             expected: t('배터리: 50', 'Battery: 50'),
             mustInclude: [
                 {
@@ -1029,7 +1032,10 @@ console.log(t.no + " " + t.temp + "${t('도', '°C')}");`,
                 '<code>Staff</code> 클래스(이름 name, <code>hello()</code> 는 "안녕하세요, 이름")를 만들고, 이를 물려받은 <code>Driver</code>(차 car 추가, hello 는 부모 인사 뒤에 " (차)")를 만들어 윤기사(1톤)의 인사를 찍어 주세요.',
                 'Make a <code>Staff</code> class (name; <code>hello()</code> returns "Hello, name") and a <code>Driver</code> that inherits it (adds car; hello is the parent greeting plus " (car)"). Print the greeting of Yoon (1-ton).',
             ),
-            starter: t('// 여기에 코드를 쓰세요\n', '// Write your code here\n'),
+            starter: t(
+                '// 1) Staff 클래스: constructor(name)\n\n// 2) Staff 의 hello(): "안녕하세요, 이름" 돌려주기\n\n// 3) Driver extends Staff: car 추가\n\n// 4) Driver 의 hello(): super.hello() + " (차)"\n\n// 5) 윤기사(1톤) Driver 를 만들어 인사 찍기\n',
+                '// 1) Staff class: constructor(name)\n\n// 2) Staff hello(): return the greeting\n\n// 3) Driver extends Staff: add car\n\n// 4) Driver hello(): super.hello() + " (car)"\n\n// 5) Make the Driver and print its greeting\n',
+            ),
             expected: t('안녕하세요, 윤기사 (1톤)', 'Hello, Yoon (1-ton)'),
             mustInclude: [
                 {
@@ -1186,7 +1192,10 @@ load(5).{{1}}((n) => console.log("${t('상차 완료: ', 'Loaded: ')}" + n + "${
                 '<code>delay(ms, text)</code> 를 만들어 ms 뒤에 text 를 주는 Promise 를 돌려주게 하세요. 그리고 <code>"출발"</code> 을 받아 찍은 다음, 이어서 <code>"도착"</code> 을 받아 찍어 주세요 (<code>then</code> 에서 다음 Promise 를 return).',
                 'Make <code>delay(ms, text)</code> that returns a Promise giving text after ms. Receive and print <code>"Depart"</code>, then receive and print <code>"Arrive"</code> (return the next Promise inside <code>then</code>).',
             ),
-            starter: t('// 여기에 코드를 쓰세요\n', '// Write your code here\n'),
+            starter: t(
+                '// 1) delay(ms, text): ms 뒤에 text 를 주는 Promise 돌려주기\n\n// 2) "출발" 을 받아 찍고, then 안에서 다음 delay 를 return\n\n// 3) 이어지는 then 에서 "도착" 찍기\n',
+                '// 1) delay(ms, text): return a Promise that gives text after ms\n\n// 2) Print the first text; return the next delay in then\n\n// 3) Print the second text in the next then\n',
+            ),
             expected: t('출발\n도착', 'Depart\nArrive'),
             mustInclude: [
                 {
