@@ -1375,7 +1375,7 @@ System.out.println(kgs + " " + seen.size());`,
             ),
             starter: t(
                 'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = Arrays.asList("번개", "한빛", "번개", "새벽", "한빛");\n\n        // 1) names 로 TreeSet 만들기 (중복이 빠지고 정렬돼요)\n\n        // 2) 몇 곳인지와 목록을 찍기\n\n    }\n}',
-                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = Arrays.asList("Lightning", "Hanbit", "Lightning", "Dawn", "Hanbit");\n\n        // 1) Make a TreeSet from names (no duplicates, sorted)\n\n        // 2) Print how many and the set\n\n    }\n}',
+                'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = Arrays.asList(\n                "Lightning", "Hanbit", "Lightning", "Dawn", "Hanbit");\n\n        // 1) Make a TreeSet from names (no duplicates, sorted)\n\n        // 2) Print how many and the set\n\n    }\n}',
             ),
             expected: t('택배사 3곳: [번개, 새벽, 한빛]', 'Couriers 3: [Dawn, Hanbit, Lightning]'),
             mustInclude: [
