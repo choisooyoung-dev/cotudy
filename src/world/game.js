@@ -320,6 +320,8 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
         spotList.push({ id: 'seat:' + i, seat: st, holder, tag: null, action: tr('앉기', 'Sit'), r: 1.3, def: {} });
     }
     spotList.push(...cartSpots);
+    /** 의자 사물인지. (사람도 앉아 있으면 seat 값이 있어서, seat 만 보면 앉은 사람에게 말을 걸 때 그 자리에 앉아 버린다) */
+    const isChair = (x) => x.id.startsWith('seat:');
     let mySeat = null,
         standPos = null;
     /** 의자 st 에 앉는다 (일어날 때 돌아갈 자리를 기억해 둔다). */
@@ -368,7 +370,7 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
         if (nearest.cartOf) {
             if (myCart) driveOff();
             else driveOn(nearest);
-        } else if (nearest.seat) {
+        } else if (isChair(nearest)) {
             if (mySeat) standUp();
             else sitDown(nearest.seat);
         } else {
@@ -897,7 +899,7 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
             ? null
             : nearest.cartOf && myCart
               ? tr('지게차에서 내리기', 'Get off the forklift')
-              : nearest.seat && mySeat
+              : isChair(nearest) && mySeat
                 ? tr('일어나기', 'Stand up')
                 : nearest.action || tr('말 걸기', 'Talk');
         if (act !== promptFor) {
