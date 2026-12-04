@@ -463,8 +463,8 @@ class Driver extends Staff {
                     '<code>interface</code> and <code>implements</code>',
                 ),
                 body: t(
-                    '<code>interface</code> 는 메서드 이름·받는 값·돌려주는 값만 정하고, 안의 코드(<code>{ }</code>)는 쓰지 않아요. <code>implements</code> 한 클래스가 그 메서드를 <code>{ }</code> 까지 붙여서 직접 만들어요. 안 만들면 컴파일 에러가 나요.',
-                    'An <code>interface</code> sets only a method\'s name, what it takes and what it returns, with no code inside (<code>{ }</code>). A class that <code>implements</code> it writes that method itself, <code>{ }</code> and all. If it doesn\'t, you get a compile error.',
+                    '<code>interface</code> 는 <b>클래스가 꼭 가져야 할 메서드 목록</b>이에요. 목록에는 메서드 이름·받는 값·돌려주는 값만 적고, 안의 코드(<code>{ }</code>)는 쓰지 않아요.<br>클래스 이름 뒤에 <code>implements Packer</code> 를 쓰면, 그 클래스는 <code>Packer</code> 목록의 메서드를 <code>{ }</code> 까지 붙여서 전부 직접 만들어야 해요. 하나라도 빠지면 이런 컴파일 에러가 나요: <code>BubblePacker is not abstract and does not override abstract method pack(String) in Packer</code><br>이렇게 만든 클래스의 객체는 <code>Packer</code> 타입 변수에 담을 수 있어요. 뽁뽁이 포장이든 상자 포장이든 <code>Packer</code> 하나로 다룰 수 있게 돼요.',
+                    'An <code>interface</code> is <b>a list of methods a class must have</b>. The list has only each method\'s name, what it takes and what it returns, with no code inside (<code>{ }</code>).<br>Write <code>implements Packer</code> after a class name, and that class must write every method on the <code>Packer</code> list itself, <code>{ }</code> and all. Miss one and you get this compile error: <code>BubblePacker is not abstract and does not override abstract method pack(String) in Packer</code><br>An object of such a class can go into a <code>Packer</code> variable. Bubble wrap or box, you can handle them all as one <code>Packer</code>.',
                 ),
                 code: t(
                     prog(
@@ -504,10 +504,42 @@ class BubblePacker implements Packer {
                 ),
             },
             {
-                title: t('여러 구현을 한 타입으로', 'Many implementations, one type'),
+                title: t('변수 하나에 다른 객체 담기', 'One variable, different objects'),
                 body: t(
-                    '<code>List&lt;Packer&gt;</code> 에는 <code>implements Packer</code> 한 클래스의 객체라면 무엇이든 넣을 수 있어요. 같은 <code>p.pack(…)</code> 인데 객체마다 다르게 동작해요. 이걸 <b>다형성</b>이라고 해요.',
-                    'A <code>List&lt;Packer&gt;</code> can hold an object of any class that <code>implements Packer</code>. The same <code>p.pack(…)</code> behaves differently for each object. This is <b>polymorphism</b>.',
+                    '<code>p</code> 는 <code>Packer</code> 타입 변수 하나예요. <code>implements Packer</code> 한 클래스라면 어떤 객체든 담을 수 있어요. <code>p.pack("토너")</code> 는 두 번 다 똑같은 줄인데 결과가 달라요. <code>p</code> 에 지금 담긴 객체의 <code>pack</code> 이 실행되기 때문이에요. 이걸 <b>다형성</b>이라고 해요.',
+                    '<code>p</code> is one variable of type <code>Packer</code>. It can hold an object of any class that <code>implements Packer</code>. <code>p.pack("Toner")</code> is the exact same line both times, but the result differs, because the <code>pack</code> of the object <code>p</code> holds right now is the one that runs. This is <b>polymorphism</b>.',
+                ),
+                code: prog(
+                    `// ${t('p 에 BubblePacker 객체를 담아요', 'p holds a BubblePacker object')}
+Packer p = new BubblePacker();
+System.out.println(p.pack("${t('토너', 'Toner')}"));
+
+// ${t('같은 p 에 BoxPacker 객체를 바꿔 담아요', 'now the same p holds a BoxPacker object')}
+p = new BoxPacker();
+// ${t('같은 줄인데 담긴 객체가 달라서 결과가 달라요', 'same line, different object inside, different result')}
+System.out.println(p.pack("${t('토너', 'Toner')}"));`,
+                    `interface Packer {
+    String pack(String item);
+}
+
+class BubblePacker implements Packer {
+    public String pack(String item) {
+        return item + " → ${t('뽁뽁이', 'bubble wrap')}";
+    }
+}
+
+class BoxPacker implements Packer {
+    public String pack(String item) {
+        return item + " → ${t('상자', 'box')}";
+    }
+}`,
+                ),
+            },
+            {
+                title: t('여러 객체를 리스트에 담아 차례로', 'Many objects in a list, one by one'),
+                body: t(
+                    '위에서 <code>p</code> 에 객체를 바꿔 담던 걸, 리스트에 넣고 반복문으로 하나씩 꺼내 같은 <code>p.pack(…)</code> 을 부르는 거예요. <code>List&lt;Packer&gt;</code> 에는 <code>implements Packer</code> 한 클래스의 객체라면 무엇이든 넣을 수 있어요.',
+                    'Instead of putting objects into <code>p</code> one after another as above, put them in a list, take them out one by one with a loop, and call the same <code>p.pack(…)</code>. A <code>List&lt;Packer&gt;</code> can hold an object of any class that <code>implements Packer</code>.',
                 ),
                 code: prog(
                     `List<Packer> list = new ArrayList<>();
@@ -541,7 +573,9 @@ class BoxPacker implements Packer {
             code: prog(
                 `Fee[] fees = { new Normal(), new Express() };
 int sum = 0;
-for (Fee f : fees) sum += f.of(10);
+for (Fee f : fees) {
+    sum += f.of(10);
+}
 System.out.println(sum);`,
                 `interface Fee {
     int of(int kg);
