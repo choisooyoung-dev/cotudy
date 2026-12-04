@@ -729,8 +729,8 @@ function build() {
         'j-interface': g(
             t(`인터페이스 ${c('interface')} · 다형성`, `Interfaces ${c('interface')} · polymorphism`),
             t(
-                '인터페이스는 "이 메서드들을 반드시 가진다" 는 약속이에요. 여러 클래스가 같은 인터페이스를 implements 하면, 한 타입의 변수로 다루면서도 클래스마다 다르게 동작해요(다형성).',
-                'An interface is a promise that a class has certain methods. When several classes implement it, one variable type can hold any of them, and each behaves its own way (polymorphism).',
+                '인터페이스는 메서드 이름·받는 값·돌려주는 값만 정하고, implements 한 클래스가 그 메서드를 반드시 직접 만들어요. 여러 클래스가 같은 인터페이스를 implements 하면, 한 타입의 변수로 다루면서도 클래스마다 다르게 동작해요(다형성).',
+                'An interface sets only method names, what they take and what they return; a class that implements it must write those methods itself. When several classes implement it, one variable type can hold any of them, and each behaves its own way (polymorphism).',
             ),
         ),
         'j-static': g(
