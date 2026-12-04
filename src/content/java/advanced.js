@@ -451,8 +451,8 @@ class Driver extends Staff {
                 'Each product packs differently: bubble wrap, a box, ice packs…',
             ),
             t(
-                '"포장한다"는 약속만 정해 두고, 방법은 갈아 끼울 수 있게 해 주세요.',
-                'Set just the promise "it packs" and let the method be swapped in.',
+                '"pack 메서드가 있다"는 것만 정해 두고, 포장 방법은 갈아 끼울 수 있게 해 주세요.',
+                'Decide only that "there is a pack method", and let the packing method be swapped in.',
             ),
         ],
         thanks: t('새 포장 방법이 생겨도 클래스 하나만 더하면 되네요!', 'A new packing method is just one more class!'),
@@ -463,39 +463,39 @@ class Driver extends Staff {
                     '<code>interface</code> and <code>implements</code>',
                 ),
                 body: t(
-                    '<code>interface</code> 는 "이런 메서드가 있다" 는 <b>약속</b>만 적어요. 약속을 채우는 법은 예제 주석을 보세요.',
-                    'An <code>interface</code> only writes a <b>promise</b>: "these methods exist". See the comments for how a class fills in the promise.',
+                    '<code>interface</code> 는 메서드 이름·받는 값·돌려주는 값만 정하고, 안의 코드(<code>{ }</code>)는 쓰지 않아요. <code>implements</code> 한 클래스가 그 메서드를 <code>{ }</code> 까지 붙여서 직접 만들어요. 안 만들면 컴파일 에러가 나요.',
+                    'An <code>interface</code> sets only a method\'s name, what it takes and what it returns, with no code inside (<code>{ }</code>). A class that <code>implements</code> it writes that method itself, <code>{ }</code> and all. If it doesn\'t, you get a compile error.',
                 ),
                 code: t(
                     prog(
-                        `// 인터페이스 타입 변수에 채운 클래스의 객체를 담아요
+                        `// Packer 타입 변수에 BubblePacker 객체를 담을 수 있어요
 Packer p = new BubblePacker();
 System.out.println(p.pack("유리병"));`,
                         `interface Packer {
-    // 약속: { } 몸통 없이 메서드 모양만
+    // 메서드 모양만 정해요. { } 안의 코드는 없어요
     String pack(String item);
 }
 
-// implements: 이 약속을 채우겠다
+// implements Packer: Packer 가 정한 pack 을 이 클래스가 만들어요
 class BubblePacker implements Packer {
-    // 인터페이스 메서드는 public 이라 public 을 붙여요
+    // public 을 빼면 컴파일 에러가 나요 (인터페이스 메서드는 원래 public)
     public String pack(String item) {
         return item + " → 뽁뽁이";
     }
 }`,
                     ),
                     prog(
-                        `// an interface-type variable holds an object of the class that fills it in
+                        `// a Packer variable can hold a BubblePacker object
 Packer p = new BubblePacker();
 System.out.println(p.pack("Glass bottle"));`,
                         `interface Packer {
-    // the promise: just the method shape, no { } body
+    // only the method's shape. No code inside { }
     String pack(String item);
 }
 
-// implements: this class fills in the promise
+// implements Packer: this class writes the pack that Packer sets
 class BubblePacker implements Packer {
-    // interface methods are public, so add public
+    // without public you get a compile error (interface methods are public)
     public String pack(String item) {
         return item + " → bubble wrap";
     }
@@ -506,8 +506,8 @@ class BubblePacker implements Packer {
             {
                 title: t('여러 구현을 한 타입으로', 'Many implementations, one type'),
                 body: t(
-                    '인터페이스 타입의 리스트에는 그 약속을 지킨 객체라면 무엇이든 넣을 수 있어요. 같은 <code>p.pack(…)</code> 인데 객체마다 다르게 동작해요. 이걸 <b>다형성</b>이라고 해요.',
-                    'A list of the interface type can hold any object that keeps the promise. The same <code>p.pack(…)</code> behaves differently for each object. This is <b>polymorphism</b>.',
+                    '<code>List&lt;Packer&gt;</code> 에는 <code>implements Packer</code> 한 클래스의 객체라면 무엇이든 넣을 수 있어요. 같은 <code>p.pack(…)</code> 인데 객체마다 다르게 동작해요. 이걸 <b>다형성</b>이라고 해요.',
+                    'A <code>List&lt;Packer&gt;</code> can hold an object of any class that <code>implements Packer</code>. The same <code>p.pack(…)</code> behaves differently for each object. This is <b>polymorphism</b>.',
                 ),
                 code: prog(
                     `List<Packer> list = new ArrayList<>();
@@ -567,7 +567,10 @@ class Express implements Fee {
             ),
         },
         fill: {
-            prompt: t('Bell 이 Alarm 약속을 지키게 하세요.', 'Make Bell keep the Alarm promise.'),
+            prompt: t(
+                'Bell 이 Alarm 을 implements 해서 ring 메서드를 만들게 하세요.',
+                'Make Bell implement Alarm and write the ring method.',
+            ),
             code: prog(
                 'Alarm a = new Bell();\nSystem.out.println(a.ring());',
                 `interface Alarm {
@@ -584,8 +587,8 @@ class Bell {{0}} Alarm {
             expected: t('띵동', 'Ding-dong'),
             hints: [
                 t(
-                    '인터페이스를 채우는 키워드, 그리고 인터페이스 메서드는 항상…?',
-                    'The keyword that fills an interface; and interface methods are always…?',
+                    '클래스 이름 뒤에 인터페이스를 붙이는 키워드, 그리고 인터페이스 메서드는 항상…?',
+                    'The keyword that puts an interface after the class name; and interface methods are always…?',
                 ),
                 'implements, public',
             ],
@@ -593,7 +596,7 @@ class Bell {{0}} Alarm {
         },
         write: {
             prompt: t(
-                '<code>interface Shipper</code> (메서드 <code>String send(String box)</code>) 를 만들고, <code>Truck</code>("트럭: 상자")과 <code>Bike</code>("오토바이: 상자")가 이를 지키게 한 뒤, 둘 다 "A-1" 을 보내 찍어 주세요.',
+                '<code>interface Shipper</code> (메서드 <code>String send(String box)</code>) 를 만들고, <code>Truck</code>("트럭: 상자")과 <code>Bike</code>("오토바이: 상자")가 이를 implements 하게 한 뒤, 둘 다 "A-1" 을 보내 찍어 주세요.',
                 'Make <code>interface Shipper</code> (method <code>String send(String box)</code>), have <code>Truck</code> ("Truck: box") and <code>Bike</code> ("Bike: box") implement it, then send "A-1" with both and print it.',
             ),
             starter: prog(
@@ -612,8 +615,8 @@ for (Shipper s : list) {
                 {
                     re: 'implements\\s+Shipper',
                     msg: t(
-                        '<code>implements Shipper</code> 로 약속을 지켜 주세요.',
-                        'Keep the promise with <code>implements Shipper</code>.',
+                        'Truck 과 Bike 에 <code>implements Shipper</code> 를 붙여 주세요.',
+                        'Add <code>implements Shipper</code> to Truck and Bike.',
                     ),
                 },
             ],
@@ -647,10 +650,13 @@ class Bike implements Shipper {
             ),
         },
         learned: [
-            t('<code>interface</code> = 메서드 약속', '<code>interface</code> = a promise of methods'),
             t(
-                '<code>implements</code> 로 채우기, 메서드는 <code>public</code>',
-                'Fill it with <code>implements</code>; methods are <code>public</code>',
+                '<code>interface</code> = 메서드 모양만 (코드 없음)',
+                '<code>interface</code> = method shapes only (no code)',
+            ),
+            t(
+                '<code>implements</code> 한 클래스가 메서드를 만들기, 메서드는 <code>public</code>',
+                'The class that <code>implements</code> it writes the methods; methods are <code>public</code>',
             ),
             t('다형성: 같은 호출, 객체마다 다른 동작', 'Polymorphism: same call, different behavior per object'),
         ],
