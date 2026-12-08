@@ -3,7 +3,7 @@
 // 이미 아는 개념(= 퀘스트)을 지우고, 남은 미션이 그 사람의 일이 된다. 항상 합격이고, 무엇부터 시작하는지만 다르다.
 
 import { tr } from '../i18n.js';
-import { faceHTML } from './mission.js';
+import { faceHTML, shuffle } from './mission.js';
 import { highlight } from './code.js';
 
 export const COMPANY = () => tr('한빛로지스', 'Hanbit Logis'); // 회사 이름 (메일·회의실 간판에 쓴다). 바꾸려면 여기만
@@ -11,15 +11,6 @@ export const COMPANY = () => tr('한빛로지스', 'Hanbit Logis'); // 회사 �
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** ms 밀리초 기다린다. */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-/** 배열을 무작위로 섞은 새 배열 (면접 선택지 순서). */
-const shuffle = (a) => {
-    const b = [...a];
-    for (let i = b.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [b[i], b[j]] = [b[j], b[i]];
-    }
-    return b;
-};
 
 /**
  * 입사 과정 전체를 진행한다 (면접 → 며칠 뒤 → 메일 → 「출근하기」를 누를 때까지).

@@ -20,6 +20,16 @@ const norm = (s) =>
 
 const readyLangs = new Set(); // 실행기 준비가 끝난 언어들 (한 번 끝나면 다음 미션부터 "준비 중" 안내를 안 띄운다)
 
+/** 배열을 무작위로 섞은 새 배열 (출력 맞히기·면접 선택지 순서: 정답이 늘 같은 자리에 있지 않게). */
+export const shuffle = (a) => {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+};
+
 /**
  * 네모 조각으로 그린 캐릭터 얼굴 HTML. look: 머리·조끼·모자·안경 같은 모습 정보.
  * bust: 테두리·배경 없이 가슴까지 그린다 (대화창 옆 초상화, 면접관, 캐릭터 고르기에 쓴다).
@@ -104,6 +114,10 @@ export function openMission(root, quest, npc, rt, who = `${npc.role} ${npc.name}
             reviewFrom: null, // 문제를 풀다가 개념을 다시 보러 갔을 때 돌아갈 단계
             passed: {}, // 통과한 단계들
         };
+        // 출력 맞히기 선택지는 창을 열 때 한 번 섞는다 (창을 닫았다 다시 열면 다시 섞임). right = 정답인지
+        const predictChoices = quest.predict
+            ? shuffle(quest.predict.choices.map((c, k) => ({ c, right: k === (quest.predict.answer ?? 0) })))
+            : [];
 
         let javaStatus = readyLangs.has(rt.name) || !rt.loadingNote ? 'ready' : 'loading'; // 실행기 준비 상태 ("준비 중" 안내를 띄울지)
         rt.warm().then(() => {
@@ -343,13 +357,13 @@ export function openMission(root, quest, npc, rt, who = `${npc.role} ${npc.name}
             box.appendChild(codeView(p.code, look).el);
             const ch = document.createElement('div');
             ch.className = 'choices';
-            p.choices.forEach((c, i) => {
+            predictChoices.forEach(({ c, right }) => {
                 const b = document.createElement('button');
                 b.className = 'choice';
                 b.textContent = c;
                 b.addEventListener('click', () => {
                     if (st.passed.predict) return;
-                    if (i === p.answer) {
+                    if (right) {
                         b.classList.add('right');
                         st.passed.predict = true;
                         react(true, tr('정답이에요!', 'Correct!'), p.explain);
