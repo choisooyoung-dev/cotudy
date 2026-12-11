@@ -173,6 +173,9 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
     const BREAK_ROOM = [22.5, 9.8, 29.5, 13.6]; // 휴게실 범위 [x0, z0, x1, z1]
     const TRIP_CHANCE = 0.03; // 새로 걸어갈 곳을 정할 때(약 5초마다) 나들이를 갈 확률
     const TRIP_REST = [60, 120]; // 나들이에서 돌아온 뒤 다음 나들이까지 쉬는 시간(초) 범위
+    // 김사원 옆에서 멈춰 쳐다보는 시간(초). 김사원이 가만히 서 있으면 이만큼 뒤 하던 일로 돌아간다.
+    // (끝없이 멈추면 통로에 서 있는 김사원 옆에 나들이 가던 사람이 하나씩 멈춰서 다 모여 버린다)
+    const GREET_FOR = 6;
     /** n 말고 다른 사람들의 구역들 (나들이로 들를 곳 후보). */
     const otherAreas = (n) => people.filter((q) => q !== n && !q.def.hidden && !q.def.stayHome).map((q) => q.def.area);
     /** 범위 안의 아무 점. */
@@ -522,7 +525,8 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
     // 한 프레임 시간(dt): 브라우저가 알려 주는 화면 갱신 시각으로 재고 살짝 고르게 다듬는다 (걸을 때 떨림 방지)
     let lastNow = null,
         t = 0,
-        dt = 1 / 60;
+        dt = 1 / 60,
+        lastMoveT = -Infinity; // 김사원이 마지막으로 걸은 시각 (t)
     /** 매 프레임 한 번: 김사원 이동 → 카메라 → 사람들 움직임 → 이름표·안내·화살표 → 그리기. */
     function loop(now) {
         const raw = lastNow == null ? 1 / 60 : Math.min((now - lastNow) / 1000, 0.05);
@@ -546,6 +550,7 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
             walkTo = floorAt({ clientX: touch.cx, clientY: touch.cy });
         }
         let moving = ix !== 0 || iz !== 0;
+        if (moving || walkTo) lastMoveT = t;
         let wx = 0,
             wz = 0;
         if (moving) {
@@ -651,7 +656,12 @@ export function createWorld(container, { npcs, playerStart, playerLook, onIntera
             const pos = n.holder.position;
             const d = Math.hypot(pos.x - mp.x, pos.z - mp.z);
             // talking = 멈춰서 김사원을 볼지: 가까이 있거나, 김사원 때문에 지게차에서 내린 기사가 돌아가기 전까지
-            const talking = (d < 2.6 && !n.riding) || (n.forKim && !n.riding && !n.returning);
+            // 단, 김사원이 GREET_FOR 초 넘게 가만히 있으면 하던 일로 (퀘스트 느낌표가 있는 사람, 대화·미션 중은 계속 기다린다)
+            const near = d < 2.6 && !n.riding;
+            if (!near) n.nearSince = null;
+            else n.nearSince ??= t;
+            const greeting = near && (frozen || marks.has(n.id) || t - Math.max(n.nearSince, lastMoveT) < GREET_FOR);
+            const talking = greeting || (n.forKim && !n.riding && !n.returning);
             if (d < best && !frozen) {
                 best = d;
                 nearest = n;
