@@ -3,7 +3,7 @@
 import './style.css';
 import { installErrorLog, logError, playErrors, clearPlayErrors } from './errlog.js';
 import { createWorld } from './world/game.js';
-import { store, LOOKS as CHAR_LOOKS } from './store.js';
+import { store, parseSave, LOOKS as CHAR_LOOKS } from './store.js';
 import { stagesFor } from './content/stages.js';
 import { NPCS } from './content/npcs.js';
 import { QUESTS as JAVA_QUESTS } from './content/java/quests.js';
@@ -386,8 +386,9 @@ const markKeyHint = (key = KEY_HINT) => {
  * 대화창을 띄우고 버튼을 누를 때까지 기다린다. 고른 버튼의 value 를 돌려준다 (Esc 로 닫으면 null).
  * who: 말하는 사람 / lines: 대사들 (글자, 또는 여러 사람 대화면 { who, text, me, look }) / buttons: 마지막 대사의 버튼들
  * look: 초상화 모습. 대사가 여러 개면 "다음"으로 넘기고, 마지막 대사에서 buttons 를 보여 준다 (없으면 "닫기").
+ * setup(d, done): 처음 그린 뒤 한 번 불린다. d 는 대화창 요소, done(v) 를 부르면 v 를 돌려주며 닫힌다 (대사 안의 입력 칸용).
  */
-function dialog({ who, lines, buttons, look }) {
+function dialog({ who, lines, buttons, look, setup }) {
     return new Promise((resolve) => {
         busy = true;
         world.setFrozen(true);
@@ -457,6 +458,7 @@ function dialog({ who, lines, buttons, look }) {
         };
         const onKey = (e) => {
             const k = e.key;
+            if ((k === 'Enter' || k === ' ') && e.target.tagName === 'INPUT') return; // 대화창 안의 입력 칸(파일 고르기 등)은 그대로
             if (k === 'Enter' || k === ' ') {
                 e.preventDefault();
                 e.stopImmediatePropagation();
@@ -476,6 +478,7 @@ function dialog({ who, lines, buttons, look }) {
         };
         setTimeout(() => addEventListener('keydown', onKey, true), 150);
         draw();
+        setup?.(d, finish);
     });
 }
 
@@ -1486,33 +1489,108 @@ function exportErrors() {
     );
 }
 
-/** 저장 파일을 골라 지금 저장을 바꾼다. */
-function importSave() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json,application/json';
-    input.addEventListener('change', async () => {
-        const file = input.files?.[0];
-        if (!file) return;
-        try {
-            const text = await file.text();
-            if (
-                !confirm(
-                    tr(
-                        '지금 진행 상황을 이 저장 파일로 바꿀까요? 지금 진행은 사라져요.',
-                        'Replace your current progress with this save file? Your current progress will be lost.',
-                    ),
-                )
-            )
-                return;
-            store.importText(text);
-            location.reload();
-        } catch (e) {
-            toast(tr(`⚠️ 불러오지 못했어요: ${e.message}`, `⚠️ Couldn't load it: ${e.message}`), 5000);
-        }
-    });
-    input.click();
+/** 저장 파일 내용 한 줄 요약: 저장 시각과 언어별 끝낸 퀘스트 수. */
+function saveSummary({ data, savedAt }) {
+    const names = { java: 'Java', javascript: 'JavaScript', python: 'Python' };
+    const langs = Object.entries(data.byLang)
+        .map(([l, v]) => `${names[l] || l} ${Object.keys(v.done).length}${tr('개', '')}`)
+        .join(' · ');
+    const when = savedAt ? new Date(savedAt).toLocaleString(UI_LANG === 'en' ? 'en-US' : 'ko-KR') : '-';
+    return `${tr('저장한 때', 'Saved')}: ${when}<br>${tr('끝낸 퀘스트', 'Quests done')}: ${langs || '0'}`;
 }
+
+/**
+ * 저장 파일을 골라 지금 캐릭터의 저장을 바꾼다.
+ * 파일 고르기 칸을 대화창 안에 보이게 둔다 (Safari 는 문서에 안 붙인 input 을 click() 하면 파일을 골라도 change 가 안 올 때가 있다).
+ */
+async function importSave() {
+    const picked = await dialog({
+        who: tr('📂 저장 파일 불러오기', '📂 Load save file'),
+        lines: [
+            `<label class="save-pick">${tr('저장 파일 (.json)', 'Save file (.json)')}<input type="file" accept=".json,application/json"></label><span class="save-state"></span>`,
+        ],
+        buttons: [{ label: tr('닫기', 'Close'), value: null, primary: true }],
+        setup(d, done) {
+            const input = d.querySelector('.save-pick input');
+            const out = d.querySelector('.save-state');
+            input.addEventListener('change', async () => {
+                const file = input.files?.[0];
+                if (!file) return;
+                out.className = 'save-state';
+                out.textContent = tr('읽는 중…', 'Reading…');
+                try {
+                    const text = await file.text();
+                    done({ text, info: parseSave(text), name: file.name });
+                } catch (e) {
+                    out.className = 'save-state bad';
+                    out.textContent = `⚠️ ${file.name}: ${e.message}`;
+                    logError('import', e.message);
+                }
+            });
+        },
+    });
+    if (!picked) return;
+    const ok = await dialog({
+        who: tr('📂 저장 파일 불러오기', '📂 Load save file'),
+        lines: [
+            `<b>${picked.name}</b><br>${saveSummary(picked.info)}<br><br>${tr('지금 캐릭터의 진행을 이 파일로 바꿀까요? 지금 진행은 사라져요.', "Replace this character's progress with this file? Current progress will be lost.")}`,
+        ],
+        buttons: [
+            { label: tr('바꾸기', 'Replace'), value: true, primary: true },
+            { label: tr('취소', 'Cancel'), value: null },
+        ],
+    });
+    if (!ok) return;
+    try {
+        store.importText(picked.text);
+    } catch (e) {
+        logError('import', e.message);
+        await dialog({
+            who: tr('📂 저장 파일 불러오기', '📂 Load save file'),
+            lines: [`⚠️ ${tr('불러오지 못했어요', "Couldn't load it")}: ${e.message}`],
+        });
+        return;
+    }
+    toast(tr('✅ 불러왔어요. 다시 여는 중…', '✅ Loaded. Reopening…'), 5000);
+    markPicked(); // 새로고침 뒤 캐릭터 고르기를 다시 띄우지 않는다
+    setTimeout(() => location.reload(), 600);
+}
+
+// 브라우저에 저장하지 못했을 때 (저장 공간이 꽉 참 등). 걸을 때마다 나지 않게 30초에 한 번만 알린다.
+let lastSaveFailToast = 0;
+addEventListener('cotudy-save-failed', (e) => {
+    logError('store', String(e.detail?.message || e.detail));
+    if (Date.now() - lastSaveFailToast < 30000) return;
+    lastSaveFailToast = Date.now();
+    toast(
+        tr(
+            '⚠️ 진행을 이 브라우저에 저장하지 못했어요. ⚙️ 설정 → 저장 파일 받기로 따로 받아 두세요',
+            "⚠️ Couldn't save progress in this browser. Use ⚙️ Settings → Download save file to keep a copy",
+        ),
+        8000,
+    );
+});
+
+// 다른 탭에서 이 캐릭터의 저장이 바뀌었을 때 (store.js 가 메모리를 이미 새로 읽었다)
+addEventListener('cotudy-external-change', async (e) => {
+    if (!e.detail.langChanged) {
+        refresh();
+        toast(tr('🔄 다른 탭에서 바뀐 진행을 가져왔어요', '🔄 Picked up progress changed in another tab'), 4000);
+        return;
+    }
+    if (busy)
+        return toast(
+            tr('🔄 다른 탭에서 진행이 바뀌었어요. 새로고침하세요', '🔄 Progress changed in another tab. Please reload'),
+            8000,
+        );
+    await dialog({
+        who: tr('설정', 'Settings'),
+        lines: [tr('다른 탭에서 진행이 바뀌었어요.', 'Progress changed in another tab.')],
+        buttons: [{ label: tr('새로고침', 'Reload'), value: true, primary: true }],
+    });
+    markPicked();
+    location.reload();
+});
 
 // ---------- 시작 ----------
 // 캐릭터 고르기(이미 있으면) → 면접(새 캐릭터) → 투어(투어 전에 나갔으면) → 언어 고르기 순서로 필요한 것부터 띄운다.

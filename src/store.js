@@ -25,12 +25,17 @@ function load(key) {
         return null;
     }
 }
-/** localStorage 에 JSON 으로 쓴다. 저장이 막힌 브라우저(사생활 보호 모드 등)에서는 조용히 넘어간다. */
+/**
+ * localStorage 에 JSON 으로 쓴다. 성공하면 true.
+ * 실패하면(저장 공간이 꽉 참, 저장이 막힌 브라우저 등) false 를 돌려주고 'cotudy-save-failed' 이벤트를 보낸다 (main.js 가 알림을 띄운다).
+ */
 function save(key, v) {
     try {
         localStorage.setItem(key, JSON.stringify(v));
-    } catch {
-        /* private mode etc. */
+        return true;
+    } catch (e) {
+        dispatchEvent(new CustomEvent('cotudy-save-failed', { detail: e }));
+        return false;
     }
 }
 
@@ -50,13 +55,48 @@ const KEY = slotKey(index.current); // 지금 캐릭터의 저장 키
 function read() {
     return load(KEY) || {};
 }
-/** 지금 캐릭터의 저장을 통째로 쓴다. */
+/** 지금 캐릭터의 저장을 통째로 쓴다. 성공하면 true. */
 function write(s) {
-    save(KEY, s);
+    return save(KEY, s);
 }
 
 let state = read(); // 지금 캐릭터의 저장 (메모리에 들고 있다가 바뀔 때마다 write)
 state.byLang ||= {};
+
+// 다른 탭에서 저장이 바뀌면(같은 캐릭터를 두 탭에서 열었거나, 다른 탭에서 저장 파일을 불러옴) 메모리의 state 를 새로 읽는다.
+// 안 그러면 이 탭이 다음에 쓸 때 옛 state 로 다른 탭의 진행을 덮어 버린다.
+// 바뀐 뒤 'cotudy-external-change' 이벤트를 보낸다 (detail.langChanged: 코딩 언어가 바뀌었는지).
+addEventListener('storage', (e) => {
+    if (e.key === KEY || e.key === null) {
+        const before = state.lang;
+        state = read();
+        state.byLang ||= {};
+        dispatchEvent(new CustomEvent('cotudy-external-change', { detail: { langChanged: state.lang !== before } }));
+    }
+    if (e.key === INDEX || e.key === null) {
+        const cur = index.current; // 이 탭의 캐릭터는 그대로 (KEY 가 이미 정해져 있다)
+        const fresh = load(INDEX);
+        if (fresh?.list?.length) index = { ...fresh, current: cur };
+    }
+});
+
+/** 저장 파일 글자를 검사해서 저장 내용(data)과 저장 시각을 돌려준다. cotudy 저장 파일이 아니면 이유를 담은 에러를 던진다. */
+export function parseSave(text) {
+    let obj;
+    try {
+        obj = JSON.parse(text);
+    } catch {
+        throw new Error(tr('JSON 파일이 아니에요.', 'This is not a JSON file.'));
+    }
+    const data = obj?.app === 'cotudy' ? obj.data : null;
+    if (!data || typeof data.byLang !== 'object' || !data.byLang)
+        throw new Error(tr('cotudy 저장 파일이 아니에요.', 'This is not a cotudy save file.'));
+    for (const l of Object.values(data.byLang)) {
+        if (typeof l?.done !== 'object' || !l.done)
+            throw new Error(tr('저장 파일 내용이 깨졌어요.', 'The save file is damaged.'));
+    }
+    return { data, savedAt: obj.savedAt || null };
+}
 
 /** 지금 언어의 진행 칸 { done, pos, hq } 을 돌려준다. 없으면 만든다. */
 function langState() {
@@ -163,8 +203,13 @@ export const store = {
     },
     /** 김사원 위치를 저장한다 (걸어 다니는 동안 1초마다 불린다). */
     savePos(x, z) {
-        langState().pos = { x: +x.toFixed(2), z: +z.toFixed(2) };
-        write(state);
+        const pos = { x: +x.toFixed(2), z: +z.toFixed(2) };
+        langState().pos = pos;
+        // 위치만 바꿔 쓴다: 저장된 것을 새로 읽어 pos 만 고친다 (다른 탭이 바꾼 진행을 옛 state 로 덮지 않게)
+        const s = read();
+        s.byLang ||= {};
+        (s.byLang[state.lang || 'java'] ||= { done: {}, pos: null }).pos = pos;
+        write(s);
     },
     /** 지금 언어의 본사 직원 방문 상태: { week(몇 번째 방문 예정인지), at(올 시각), done, failed: [문제id], passed: [문제id] }. */
     get hq() {
@@ -222,23 +267,14 @@ export const store = {
     exportText() {
         return JSON.stringify({ app: 'cotudy', version: 1, savedAt: new Date().toISOString(), data: state }, null, 2);
     },
-    /** 받아 둔 저장 파일로 지금 저장을 바꾼다. cotudy 저장 파일이 아니면 한국어 메시지로 에러를 던진다. */
+    /** 받아 둔 저장 파일로 지금 저장을 바꾼다. 저장 파일이 아니거나 브라우저에 쓰지 못하면 이유를 담은 에러를 던진다. */
     importText(text) {
-        let obj;
-        try {
-            obj = JSON.parse(text);
-        } catch {
-            throw new Error(tr('JSON 파일이 아니에요.', 'This is not a JSON file.'));
-        }
-        const data = obj?.app === 'cotudy' ? obj.data : null;
-        if (!data || typeof data.byLang !== 'object')
-            throw new Error(tr('cotudy 저장 파일이 아니에요.', 'This is not a cotudy save file.'));
-        for (const l of Object.values(data.byLang)) {
-            if (typeof l?.done !== 'object')
-                throw new Error(tr('저장 파일 내용이 깨졌어요.', 'The save file is damaged.'));
-        }
+        const { data, savedAt } = parseSave(text);
+        if (!write(data))
+            throw new Error(
+                tr('이 브라우저의 저장 공간에 쓰지 못했어요.', "Couldn't write to this browser's storage."),
+            );
         state = data;
-        write(state);
-        return obj.savedAt || null;
+        return savedAt;
     },
 };
