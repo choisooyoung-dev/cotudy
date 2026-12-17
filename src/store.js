@@ -65,13 +65,24 @@ state.byLang ||= {};
 
 // 다른 탭에서 저장이 바뀌면(같은 캐릭터를 두 탭에서 열었거나, 다른 탭에서 저장 파일을 불러옴) 메모리의 state 를 새로 읽는다.
 // 안 그러면 이 탭이 다음에 쓸 때 옛 state 로 다른 탭의 진행을 덮어 버린다.
-// 바뀐 뒤 'cotudy-external-change' 이벤트를 보낸다 (detail.langChanged: 코딩 언어가 바뀌었는지).
+// 진행이 실제로 바뀌었을 때만 'cotudy-external-change' 이벤트를 보낸다 (detail.langChanged: 코딩 언어가 바뀌었는지).
+// 다른 탭에서 걷기만 하면 위치(pos)가 1초마다 바뀌는데, 그때는 조용히 받기만 한다 (QA 2026-12-17: 알림이 1초마다 떴음).
+/** 위치(pos)를 뺀 저장 내용 (진행이 바뀌었는지 비교용). */
+const withoutPos = (s) =>
+    JSON.stringify({
+        ...s,
+        byLang: Object.fromEntries(Object.entries(s.byLang || {}).map(([l, v]) => [l, { ...v, pos: undefined }])),
+    });
 addEventListener('storage', (e) => {
     if (e.key === KEY || e.key === null) {
         const before = state.lang;
+        const old = withoutPos(state);
         state = read();
         state.byLang ||= {};
-        dispatchEvent(new CustomEvent('cotudy-external-change', { detail: { langChanged: state.lang !== before } }));
+        if (withoutPos(state) !== old)
+            dispatchEvent(
+                new CustomEvent('cotudy-external-change', { detail: { langChanged: state.lang !== before } }),
+            );
     }
     if (e.key === INDEX || e.key === null) {
         const cur = index.current; // 이 탭의 캐릭터는 그대로 (KEY 가 이미 정해져 있다)
