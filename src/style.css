@@ -422,6 +422,32 @@ kbd {
     line-height: 1.6;
     min-height: 1.6em;
 }
+/* 저장 파일 불러오기: 대화창 안의 파일 고르기 칸 */
+.save-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 800;
+}
+.save-pick input {
+    font: inherit;
+    font-weight: 400;
+    font-size: 15px;
+    padding: 8px;
+    border: 2px dashed var(--sand2);
+    border-radius: 10px;
+    background: #fff;
+    max-width: 100%;
+}
+.save-state {
+    display: block;
+    margin-top: 6px;
+    font-size: 15px;
+}
+.save-state.bad {
+    color: var(--red);
+    font-weight: 800;
+}
 .dlg .btns {
     display: flex;
     gap: 10px;
